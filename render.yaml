@@ -4,6 +4,7 @@ services:
     runtime: python
     plan: free
     branch: main
+    healthCheckPath: /health/
     buildCommand: pip install . && python manage.py collectstatic --noinput
     startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
     envVars:
