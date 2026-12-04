@@ -9,6 +9,7 @@ const elements = {
   connect: document.querySelector("#connect"),
   spin: document.querySelector("#spin"),
   status: document.querySelector("#controls-status"),
+  fund: document.querySelector("#fund-wallet"),
   wallet: document.querySelector("#wallet"),
   result: document.querySelector("#result"),
   reels: document.querySelector("#reels"),
@@ -22,6 +23,7 @@ const elements = {
 
 let client;
 let player = null;
+let funded = false;
 let busy = false;
 let pending = null;
 let pendingIssue = false;
@@ -55,7 +57,7 @@ function displaySpin(spin, hash = null) {
 function setBusy(next) {
   busy = next;
   elements.connect.disabled = next;
-  elements.spin.disabled = next || pendingIssue || !player || !client?.contract;
+  elements.spin.disabled = next || pendingIssue || !player || !funded || !client?.contract;
   elements.spin.textContent = pending ? "Check pending spin" : "Spin";
   elements.reels.classList.toggle("waiting", next);
 }
@@ -107,6 +109,12 @@ async function pollPending() {
 
 async function connect() {
   if (!client || busy) return;
+  player = null;
+  pending = null;
+  funded = false;
+  elements.fund.hidden = true;
+  elements.wallet.textContent = "Wallet disconnected";
+  elements.connect.textContent = "Connect Varial";
   setBusy(true);
   try {
     const address = await client.connect();
@@ -130,12 +138,21 @@ async function connect() {
       displayStats(stats);
       const last = await client.readLastSpin(player);
       if (last && pendingOutcome !== "confirmed") displaySpin(last);
+      funded = true;
+      elements.connect.textContent = "Reconnect wallet";
       if (!pendingOutcome) {
         status("Ready to spin. Each spin needs a wallet approval and a little test XLM for network fees.");
       }
     }
   } catch (cause) {
-    status(errorMessage(cause));
+    if (cause?.code === "UNFUNDED" && player) {
+      elements.fund.href = `https://friendbot.stellar.org/?addr=${encodeURIComponent(player)}`;
+      elements.fund.hidden = false;
+      elements.connect.textContent = "Check wallet again";
+      status("This Testnet wallet needs free test XLM. Open the Friendbot link below, then click Check wallet again.");
+    } else {
+      status(errorMessage(cause));
+    }
   } finally {
     setBusy(false);
   }

@@ -43,6 +43,8 @@ h1 em { color: var(--brass); font-weight: 400; }
 .button-secondary { background: #321722; color: #d6c0ba; }
 .button-primary { border-color: #ae8d58; background: #b79b6d; color: #271711; }
 .controls-status { margin: 1rem 0 .2rem; text-align: center; color: var(--muted); font-size: .875rem; line-height: 1.6; }
+.fund-link { display: block; width: fit-content; margin: .6rem auto 0; color: var(--brass); text-align: center; font-size: .875rem; }
+.fund-link[hidden] { display: none; }
 .machine-meta { display: flex; justify-content: space-between; gap: 1rem; padding: .8rem .2rem 0; color: var(--muted); font-size: .9rem; }
 .machine-meta a { color: var(--brass); }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin-top: 1rem; }

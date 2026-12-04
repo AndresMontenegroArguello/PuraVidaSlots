@@ -128,11 +128,6 @@ export class GameClient {
     return this.server.sendTransaction(signed);
   }
 
-  async fund(player) {
-    await this.verifyWallet(player);
-    await this.server.requestAirdrop(player);
-  }
-
   async lookup(hash) {
     return this.server.getTransaction(hash);
   }
