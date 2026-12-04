@@ -6,6 +6,7 @@ venv/
 *.egg-info/
 build/
 dist/
+!game/static/game/dist/
 .pytest_cache/
 .ruff_cache/
 .coverage
@@ -22,6 +23,10 @@ staticfiles/
 
 # Rust build output, once the contract is added
 target/
+test_snapshots/
+
+# JavaScript dependencies
+node_modules/
 
 # Editor and operating-system files
 .DS_Store
