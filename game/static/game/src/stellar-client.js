@@ -3,7 +3,7 @@ import {
 } from "@stellar/stellar-sdk";
 import {
   getAddress, getNetworkDetails, isConnected, requestAccess, signTransaction,
-} from "@stellar/freighter-api";
+} from "@stellar/varial-sdk";
 import { errorMessage, normalizeSpin, normalizeStats } from "./helpers.mjs";
 
 function walletResponse(response) {
@@ -24,12 +24,12 @@ export class GameClient {
   async connect() {
     const connection = walletResponse(await isConnected());
     if (!connection.isConnected) {
-      const error = new Error("Install the Freighter browser extension, then return here to connect your Testnet wallet.");
+      const error = new Error("Varial is not available in this browser tab. Open this same game URL in the browser where Varial is installed, then try again.");
       error.code = "NO_WALLET";
       throw error;
     }
     const access = walletResponse(await requestAccess());
-    if (!access.address) throw new Error("Freighter did not grant access to an account.");
+    if (!access.address) throw new Error("Varial did not grant access to an account.");
     await this.verifyWallet(access.address);
     return access.address;
   }
@@ -38,10 +38,10 @@ export class GameClient {
     const address = walletResponse(await getAddress());
     const network = walletResponse(await getNetworkDetails());
     if (address.address !== expectedAddress) {
-      throw new Error("The active Freighter account changed. Reconnect your wallet before playing.");
+      throw new Error("The active Varial account changed. Reconnect your wallet before playing.");
     }
     if (network.networkPassphrase !== this.config.networkPassphrase) {
-      throw new Error("Switch Freighter to Testnet, then reconnect. No Mainnet transaction will be sent.");
+      throw new Error("Switch Varial to Testnet, then reconnect. No Mainnet transaction will be sent.");
     }
   }
 

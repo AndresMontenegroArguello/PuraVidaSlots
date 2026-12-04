@@ -151,7 +151,7 @@ async function spin() {
     }
     status("Preparing your spin on Stellar Testnet…");
     const prepared = await client.prepareSpin(player);
-    status(`Approve the spin in Freighter. Estimated maximum fee: ${formatFee(prepared.fee)} test XLM.`);
+    status(`Approve the spin in Varial. Estimated maximum fee: ${formatFee(prepared.fee)} test XLM.`);
     const signed = await client.sign(player, prepared);
     rememberPending({
       hash: signed.hash,
@@ -177,7 +177,7 @@ try {
     elements.connect.disabled = true;
     status("The Testnet contract has not been deployed or configured yet. Wallet play will open after deployment.");
   } else {
-    status("Connect Freighter on Testnet to play. Demo points have no monetary value.");
+    status("Connect Varial on Testnet to play. Demo points have no monetary value.");
   }
 } catch (cause) {
   elements.connect.disabled = true;
