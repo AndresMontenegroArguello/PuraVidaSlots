@@ -1,0 +1,86 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Pura Vida Slots: a casino-inspired, points-only game on Stellar Testnet.">
+    <meta name="theme-color" content="#310e1b">
+    <title>Pura Vida Slots</title>
+    <link rel="stylesheet" href="{% static 'game/styles.css' %}">
+    {{ stellar_config|json_script:"stellar-config" }}
+    <script type="module" src="{% static 'game/dist/main.js' %}" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#game">Skip to game</a>
+    <div class="page">
+      <header class="topbar">
+        <a class="wordmark" href="{% url 'game:index' %}" aria-label="Pura Vida Slots home">
+          <span class="brand-mark" aria-hidden="true">✦</span> PURA VIDA ARCADE
+        </a>
+        <span class="status">STELLAR TESTNET</span>
+      </header>
+
+      <main id="game">
+        <div class="intro">
+          <p class="eyebrow">A LITTLE LUCK. A LOT OF PURA VIDA.</p>
+          <h1>Pura Vida <em>Slots</em></h1>
+          <p class="intro-copy">Three reels. Four familiar symbols. One spin at a time.</p>
+        </div>
+
+        <section class="machine" aria-labelledby="preview-title">
+          <div class="machine-top">
+            <h2 id="preview-title">The machine</h2>
+            <span class="machine-tag">POINTS ONLY · NO WAGERS</span>
+          </div>
+
+          <div class="reels" id="reels" role="img" aria-label="Waiting for a confirmed spin">
+            <div class="reel" aria-hidden="true"><span class="symbol" data-symbol>✦</span><span class="symbol-name" data-symbol-name>Ready</span></div>
+            <div class="reel" aria-hidden="true"><span class="symbol" data-symbol>✦</span><span class="symbol-name" data-symbol-name>Ready</span></div>
+            <div class="reel" aria-hidden="true"><span class="symbol" data-symbol>✦</span><span class="symbol-name" data-symbol-name>Ready</span></div>
+          </div>
+
+          <p class="preview-note" id="result">Connect your Testnet wallet to begin.</p>
+          <div class="controls" aria-describedby="controls-status">
+            <button class="button button-secondary" id="connect" type="button">Connect Freighter</button>
+            <button class="button button-primary" id="spin" type="button" disabled>Spin</button>
+          </div>
+          <p id="controls-status" class="controls-status" role="status" aria-live="polite">Checking game setup…</p>
+          <div class="machine-meta">
+            <span id="wallet">Wallet disconnected</span>
+            <a id="verify-spin" href="#" target="_blank" rel="noopener noreferrer" hidden>Verify this spin</a>
+          </div>
+        </section>
+
+        <section class="stats" aria-label="Your Testnet statistics">
+          <div><span>Total points</span><strong id="total-points">—</strong></div>
+          <div><span>Spins</span><strong id="total-spins">—</strong></div>
+          <div><span>Winning spins</span><strong id="winning-spins">—</strong></div>
+        </section>
+
+        <section class="rules" aria-labelledby="rules-title">
+          <div class="rules-intro">
+            <p class="eyebrow">THE RULES</p>
+            <h2 id="rules-title">Make a match.</h2>
+            <p>Each reel draws from four symbols: coconut, sloth, coffee, and volcano. The smart contract chooses the symbols and awards points.</p>
+            <p class="points-note">Demo points only. No wagers or prizes.</p>
+          </div>
+          <table>
+            <caption class="visually-hidden">Scoring rules</caption>
+            <thead><tr><th scope="col">Your result</th><th scope="col">Points</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Three matching symbols</th><td>10</td></tr>
+              <tr><th scope="row">Exactly two matching symbols</th><td>2</td></tr>
+              <tr><th scope="row">Three different symbols</th><td>0</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+
+      <footer>
+        <span>PURA VIDA SLOTS</span>
+        <p>A Stellar Testnet learning game. Scores and results are public demo data; the randomness is not designed for valuable prizes.</p>
+      </footer>
+    </div>
+  </body>
+</html>
