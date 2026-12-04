@@ -48,7 +48,7 @@ npm run build
 DJANGO_DEBUG=True STELLAR_CONTRACT_ID=CCR2BKZMZ7RIEI57DFVQF4BVFUMV32UNG66BP4MTKKR5Z72ZB657RCH3 uv run python manage.py runserver
 ```
 
-Open <http://127.0.0.1:8000/> with the [Freighter wallet](https://www.freighter.app/) browser extension configured for Testnet. Fund its Testnet account with free test XLM. The game page connects to the deployed contract; each spin needs a wallet approval and network confirmation. If `STELLAR_CONTRACT_ID` is absent, the page clearly disables wallet play.
+Open <http://127.0.0.1:8000/> in a regular browser with the [Varial wallet](https://varialwallet.com/) extension installed and configured for Testnet. The Codex in-app browser does not load that external extension. Fund the Testnet account with free test XLM. The game page connects to the deployed contract; each spin needs a wallet approval and network confirmation. If `STELLAR_CONTRACT_ID` is absent, the page clearly disables wallet play.
 
 For a step-by-step first spin, follow the [browser playtest guide](docs/PLAYTEST.md).
 
@@ -108,14 +108,14 @@ Testnet uses free test XLM and is periodically reset. Contract deployments, acco
 
 The repository includes a [Render Blueprint](render.yaml) for a free Python web service. It serves Django through Gunicorn and static assets through WhiteNoise; no database is needed. The compiled browser bundle is committed so the Python host does not need Node.js. `.python-version` selects Python 3.13, and Render generates the Django secret key. After connecting this GitHub repository to Render, create a Blueprint from `render.yaml` and deploy its `main` branch. Render provides the public HTTPS URL and hostname automatically. [Render's Django deployment guide](https://render.com/docs/deploy-django) covers the Blueprint flow.
 
-After deployment, verify that the public page, CSS, and JavaScript load, then connect Freighter on Testnet, approve a spin, and follow **Verify this spin** to inspect its transaction. Add the public URL to the table below. If a custom domain is used, add it to `DJANGO_ALLOWED_HOSTS` and add its HTTPS origin to `DJANGO_CSRF_TRUSTED_ORIGINS` in Render. Testnet RPC and wallet requests come directly from the browser.
+After deployment, verify that the public page, CSS, and JavaScript load, then connect Varial on Testnet, approve a spin, and follow **Verify this spin** to inspect its transaction. Add the public URL to the table below. If a custom domain is used, add it to `DJANGO_ALLOWED_HOSTS` and add its HTTPS origin to `DJANGO_CSRF_TRUSTED_ORIGINS` in Render. Testnet RPC and wallet requests come directly from the browser.
 
 | Item | Current status |
 | --- | --- |
 | Network | Stellar Testnet |
 | Contract address | `CCR2BKZMZ7RIEI57DFVQF4BVFUMV32UNG66BP4MTKKR5Z72ZB657RCH3` |
 | Public frontend URL | Not published yet |
-| Supported wallet | Freighter on Testnet |
+| Supported wallet | Varial browser extension on Testnet |
 
 The [deployed contract](https://lab.stellar.org/r/testnet/contract/CCR2BKZMZ7RIEI57DFVQF4BVFUMV32UNG66BP4MTKKR5Z72ZB657RCH3) has been checked with a real Testnet spin: symbols `[0,3,3]` awarded 2 points and updated the player's statistics to one spin, one win, and two points. [Inspect that transaction](https://stellar.expert/explorer/testnet/tx/c001d14c64f082b7d4d9f671ad4040d1b087a8910b847dfdc40ff0cf3768e0cf).
 
@@ -126,7 +126,7 @@ The [deployed contract](https://lab.stellar.org/r/testnet/contract/CCR2BKZMZ7RIE
 - [x] Add the local Django foundation and casino-style game page.
 - [x] Implement and test the Rust contract.
 - [x] Test authorization, scoring, statistics, TTL renewal, and expiry behavior.
-- [x] Integrate Freighter and display confirmed contract results in the browser code.
+- [x] Integrate Varial and display confirmed contract results in the browser code.
 - [x] Deploy and invoke the contract on Testnet.
 - [ ] Verify a real browser wallet spin.
 - [ ] Publish the Django application at a public URL.
