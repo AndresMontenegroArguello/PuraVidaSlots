@@ -119,6 +119,8 @@ After deployment, verify that the public page, CSS, and JavaScript load, then co
 
 The [deployed contract](https://lab.stellar.org/r/testnet/contract/CCR2BKZMZ7RIEI57DFVQF4BVFUMV32UNG66BP4MTKKR5Z72ZB657RCH3) has been checked with a real Testnet spin: symbols `[0,3,3]` awarded 2 points and updated the player's statistics to one spin, one win, and two points. [Inspect that transaction](https://stellar.expert/explorer/testnet/tx/c001d14c64f082b7d4d9f671ad4040d1b087a8910b847dfdc40ff0cf3768e0cf).
 
+A browser playtest with Varial on Testnet confirmed two consecutive spins, including recovery of a transaction after a page refresh. The interface showed the second spin as confirmed and the spin count advanced to two.
+
 ## Development milestones
 
 - [x] Define the initial rules, stack, and storage design.
@@ -128,7 +130,7 @@ The [deployed contract](https://lab.stellar.org/r/testnet/contract/CCR2BKZMZ7RIE
 - [x] Test authorization, scoring, statistics, TTL renewal, and expiry behavior.
 - [x] Integrate Varial and display confirmed contract results in the browser code.
 - [x] Deploy and invoke the contract on Testnet.
-- [ ] Verify a real browser wallet spin.
+- [x] Verify a real browser wallet spin.
 - [ ] Publish the Django application at a public URL.
 - [ ] Verify the public player flow and add the frontend URL here.
 
