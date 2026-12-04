@@ -1,8 +1,9 @@
+from django.conf import settings
 from django.shortcuts import render
 from django.views.decorators.http import require_safe
 
 
 @require_safe
 def index(request):
-    """Show the development page; no game outcomes are generated here."""
-    return render(request, "game/index.html")
+    """Serve the game UI; the contract alone generates game outcomes."""
+    return render(request, "game/index.html", {"stellar_config": settings.STELLAR_CONFIG})

@@ -1,8 +1,4 @@
-"""Minimal Django settings for the local Pura Vida Slots foundation.
-
-Configuration comes from process environment variables. This module does not
-load .env files. Deployment settings will be completed with the hosting setup.
-"""
+"""Django settings for the Pura Vida Slots Testnet game."""
 
 import os
 from pathlib import Path
@@ -30,6 +26,8 @@ ALLOWED_HOSTS = [
     ).split(",")
     if host.strip()
 ]
+if render_hostname := os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
+    ALLOWED_HOSTS.append(render_hostname)
 CSRF_TRUSTED_ORIGINS = [
     origin.strip()
     for origin in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
@@ -42,6 +40,7 @@ INSTALLED_APPS = [
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
@@ -63,7 +62,7 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-# No database-backed features are needed for this static development page.
+# The game keeps state on Stellar; Django does not need a database.
 DATABASES = {}
 
 LANGUAGE_CODE = "en-us"
@@ -74,4 +73,20 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 CSRF_COOKIE_SECURE = not DEBUG
+SESSION_COOKIE_SECURE = not DEBUG
+SECURE_SSL_REDIRECT = not DEBUG and bool(os.environ.get("RENDER_EXTERNAL_HOSTNAME"))
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+STELLAR_CONFIG = {
+    "network": "TESTNET",
+    "networkPassphrase": "Test SDF Network ; September 2015",
+    "rpcUrl": os.environ.get("STELLAR_RPC_URL", "https://soroban-testnet.stellar.org"),
+    "contractId": os.environ.get("STELLAR_CONTRACT_ID", ""),
+    "explorerBase": "https://stellar.expert/explorer/testnet",
+}
