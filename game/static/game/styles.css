@@ -56,6 +56,7 @@ h1 em { color: var(--brass); font-weight: 400; }
 .rules h2 { margin-bottom: .8rem; font: 500 2rem Georgia, serif; }
 .rules p:not(.eyebrow) { color: var(--muted); line-height: 1.7; }
 .rules p.points-note { margin-bottom: 0; color: var(--brass); }
+.contract-link { display: inline-block; margin-top: 1rem; color: var(--brass); }
 table { width: 100%; border-collapse: collapse; align-self: start; font-size: .95rem; }
 th, td { padding: 1rem .5rem; border-bottom: 1px solid var(--line); text-align: left; line-height: 1.5; }
 thead th { color: var(--brass); font-size: .875rem; font-weight: 650; }
