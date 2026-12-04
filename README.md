@@ -50,6 +50,8 @@ DJANGO_DEBUG=True STELLAR_CONTRACT_ID=CCR2BKZMZ7RIEI57DFVQF4BVFUMV32UNG66BP4MTKK
 
 Open <http://127.0.0.1:8000/> with the [Freighter wallet](https://www.freighter.app/) browser extension configured for Testnet. Fund its Testnet account with free test XLM. The game page connects to the deployed contract; each spin needs a wallet approval and network confirmation. If `STELLAR_CONTRACT_ID` is absent, the page clearly disables wallet play.
 
+For a step-by-step first spin, follow the [browser playtest guide](docs/PLAYTEST.md).
+
 The project selects Python 3.13 and Django 5.2 LTS. `uv.lock` and `package-lock.json` record resolved dependencies. No database or migrations are needed: game state lives in the contract.
 
 To run Django's configuration checks:
