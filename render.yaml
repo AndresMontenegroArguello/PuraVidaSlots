@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: pura-vida-slots
+    runtime: python
+    plan: free
+    branch: main
+    buildCommand: pip install . && python manage.py collectstatic --noinput
+    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: STELLAR_CONTRACT_ID
+        value: CCR2BKZMZ7RIEI57DFVQF4BVFUMV32UNG66BP4MTKKR5Z72ZB657RCH3
