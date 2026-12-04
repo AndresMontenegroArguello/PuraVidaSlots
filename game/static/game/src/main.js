@@ -73,7 +73,7 @@ function clearPending() {
 }
 
 async function reconcilePending() {
-  if (!pending) return;
+  if (!pending) return "none";
   const response = await client.lookup(pending.hash);
   if (response.status === "SUCCESS") {
     const hash = pending.hash;
@@ -81,19 +81,20 @@ async function reconcilePending() {
     displaySpin(result, hash);
     clearPending();
     status(`Spin #${result.spin_id} confirmed on Stellar Testnet.`);
-    return;
+    return "confirmed";
   }
   if (response.status === "FAILED") {
     clearPending();
     status("The network rejected that spin. Your game score was not updated; you may try again.");
-    return;
+    return "failed";
   }
   if (pendingExpiredWithoutInclusion(pending, response)) {
     clearPending();
     status("The earlier transaction expired without appearing in the network history. You can spin again.");
-    return;
+    return "expired";
   }
   status("The earlier spin is still pending or its status is unknown. Check again before trying another spin.");
+  return "pending";
 }
 
 async function pollPending() {
@@ -119,16 +120,17 @@ async function connect() {
       pendingIssue = true;
       return;
     }
+    let pendingOutcome = null;
     if (pending) {
       status("Checking your earlier spin before allowing another…");
-      await reconcilePending();
+      pendingOutcome = await reconcilePending();
     }
     if (!pending) {
       const stats = await client.readStats(player);
       displayStats(stats);
       const last = await client.readLastSpin(player);
-      if (last) displaySpin(last);
-      if (elements.status.textContent !== `Spin #${last?.spin_id} confirmed on Stellar Testnet.`) {
+      if (last && pendingOutcome !== "confirmed") displaySpin(last);
+      if (!pendingOutcome) {
         status("Ready to spin. Each spin needs a wallet approval and a little test XLM for network fees.");
       }
     }
