@@ -2,7 +2,7 @@
 
 A small casino-inspired slot machine built with Django, JavaScript, and a Rust smart contract on Stellar Testnet.
 
-> **Status: Testnet contract deployed; Django frontend works locally.** A public URL for the Django app is still pending. The game uses demo points only.
+> **Status: contract deployed and Django frontend published on Stellar Testnet.** The game uses demo points only. The local Varial player flow has been tested; the public wallet flow is the final check.
 
 ## The game
 
@@ -106,15 +106,15 @@ Testnet uses free test XLM and is periodically reset. Contract deployments, acco
 
 ## Deployment
 
-The repository includes a [Render Blueprint](render.yaml) for a free Python web service. It serves Django through Gunicorn and static assets through WhiteNoise; no database is needed. The compiled browser bundle is committed so the Python host does not need Node.js. `.python-version` selects Python 3.13, and Render generates the Django secret key. After connecting this GitHub repository to Render, create a Blueprint from `render.yaml` and deploy its `main` branch. Render provides the public HTTPS URL and hostname automatically. [Render's Django deployment guide](https://render.com/docs/deploy-django) covers the Blueprint flow.
+The repository includes a [Render Blueprint](render.yaml) for a free Python web service. It serves Django through Gunicorn and static assets through WhiteNoise; no database is needed. The compiled browser bundle is committed so the Python host does not need Node.js. `.python-version` selects Python 3.13, and Render generates the Django secret key. The Blueprint was created from this public GitHub repository URL on `main`, without granting Render GitHub account access. Automatic deploys are unavailable with that connection method; use Render's manual sync and deploy controls after future code changes. [Render's Django deployment guide](https://render.com/docs/deploy-django) covers the Blueprint flow.
 
-After deployment, verify that the public page, CSS, and JavaScript load, then connect Varial on Testnet, approve a spin, and follow **Verify this spin** to inspect its transaction. Add the public URL to the table below. If a custom domain is used, add it to `DJANGO_ALLOWED_HOSTS` and add its HTTPS origin to `DJANGO_CSRF_TRUSTED_ORIGINS` in Render. Testnet RPC and wallet requests come directly from the browser.
+The public page, CSS, JavaScript, contract configuration, and health check loaded successfully. The remaining player check is to open the public URL in a regular browser with Varial on Testnet, approve a spin, and follow **Verify this spin** to inspect its transaction. If a custom domain is used, add it to `DJANGO_ALLOWED_HOSTS` and add its HTTPS origin to `DJANGO_CSRF_TRUSTED_ORIGINS` in Render. Testnet RPC and wallet requests come directly from the browser.
 
 | Item | Current status |
 | --- | --- |
 | Network | Stellar Testnet |
 | Contract address | `CCR2BKZMZ7RIEI57DFVQF4BVFUMV32UNG66BP4MTKKR5Z72ZB657RCH3` |
-| Public frontend URL | Not published yet |
+| Public frontend URL | [https://pura-vida-slots.onrender.com](https://pura-vida-slots.onrender.com) |
 | Supported wallet | Varial browser extension on Testnet |
 
 The [deployed contract](https://lab.stellar.org/r/testnet/contract/CCR2BKZMZ7RIEI57DFVQF4BVFUMV32UNG66BP4MTKKR5Z72ZB657RCH3) has been checked with a real Testnet spin: symbols `[0,3,3]` awarded 2 points and updated the player's statistics to one spin, one win, and two points. [Inspect that transaction](https://stellar.expert/explorer/testnet/tx/c001d14c64f082b7d4d9f671ad4040d1b087a8910b847dfdc40ff0cf3768e0cf).
@@ -131,10 +131,10 @@ A browser playtest with Varial on Testnet confirmed two consecutive spins, inclu
 - [x] Integrate Varial and display confirmed contract results in the browser code.
 - [x] Deploy and invoke the contract on Testnet.
 - [x] Verify a real browser wallet spin.
-- [ ] Publish the Django application at a public URL.
-- [ ] Verify the public player flow and add the frontend URL here.
+- [x] Publish the Django application at a public URL and verify its page and assets.
+- [ ] Verify a Varial spin from the public URL.
 
-This assignment uses a new repository. Work will be committed incrementally in meaningful steps, with at least 20 commits and all deliverable work on `main`.
+This assignment uses a new repository with at least 20 meaningful commits and all deliverable work on `main`.
 
 ## References
 
