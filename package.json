@@ -1,0 +1,16 @@
+{
+  "name": "pura-vida-slots-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild game/static/game/src/main.js --bundle --format=esm --platform=browser --target=es2022 --minify --outfile=game/static/game/dist/main.js",
+    "test": "node --test game/static/game/src/helpers.test.mjs"
+  },
+  "dependencies": {
+    "@stellar/freighter-api": "6.0.1",
+    "@stellar/stellar-sdk": "17.4.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
