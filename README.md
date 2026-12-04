@@ -2,7 +2,7 @@
 
 A small casino-inspired slot machine built with Django, JavaScript, and a Rust smart contract on Stellar Testnet.
 
-> **Status: local Django foundation ready.** The game design and a static casino-style development page are in place. Wallet integration, playable spins, and the Rust contract are still in development. Nothing has been deployed yet.
+> **Status: Testnet contract deployed; Django frontend works locally.** A public URL for the Django app is still pending. The game uses demo points only.
 
 ## The game
 
@@ -25,9 +25,9 @@ These probabilities assume independent, uniform draws. A winning spin means any 
 - **Rust and Soroban:** authorize the player, generate the symbols, apply the scoring rules, and update player statistics on Stellar.
 - **Stellar Testnet:** executes the deployed contract and records confirmed results.
 
-The browser will request a spin, not supply its symbols or score. The contract will decide the outcome. The interface will display the result of the specific confirmed transaction.
+The browser requests a spin without supplying symbols or score. The contract decides the outcome. The interface displays the result of the specific confirmed transaction.
 
-## Planned player flow
+## Player flow
 
 1. Open the game and connect a supported wallet on Stellar Testnet.
 2. Click **Spin** and approve the transaction in the wallet.
@@ -35,20 +35,22 @@ The browser will request a spin, not supply its symbols or score. The contract w
 4. See the confirmed symbols, points awarded, and updated statistics.
 5. Follow the transaction link to inspect the spin independently.
 
-The interface will distinguish rejected approvals, pending transactions, confirmed results, and failures. An uncertain submission will be checked before a replacement transaction is created.
+The interface distinguishes rejected approvals, pending transactions, confirmed results, and failures. An uncertain submission is checked before a replacement transaction is created.
 
-## Run the current local starter
+## Run locally
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run these commands from the repository root:
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Node.js. From the repository root, run:
 
 ```sh
 uv sync
-DJANGO_DEBUG=True uv run python manage.py runserver
+npm ci
+npm run build
+DJANGO_DEBUG=True STELLAR_CONTRACT_ID=CCR2BKZMZ7RIEI57DFVQF4BVFUMV32UNG66BP4MTKKR5Z72ZB657RCH3 uv run python manage.py runserver
 ```
 
-Open <http://127.0.0.1:8000/>. The current page is a static development preview: wallet connection and spinning are deliberately disabled. It does not generate or display fabricated game results.
+Open <http://127.0.0.1:8000/> with the [Freighter wallet](https://www.freighter.app/) browser extension configured for Testnet. Fund its Testnet account with free test XLM. The game page connects to the deployed contract; each spin needs a wallet approval and network confirmation. If `STELLAR_CONTRACT_ID` is absent, the page clearly disables wallet play.
 
-The project selects Python 3.13 and Django 5.2 LTS. `uv.lock` records the resolved dependencies. No database or migrations are needed for this initial page.
+The project selects Python 3.13 and Django 5.2 LTS. `uv.lock` and `package-lock.json` record resolved dependencies. No database or migrations are needed: game state lives in the contract.
 
 To run Django's configuration checks:
 
@@ -56,19 +58,27 @@ To run Django's configuration checks:
 DJANGO_DEBUG=True uv run python manage.py check
 ```
 
-Settings are read from process environment variables. `.env.example` documents the available settings, but `.env` files are not loaded automatically. Debug mode is off by default, and a secret key is required outside local debug mode. Production hosting configuration will be added before deployment.
+Settings are read from process environment variables. `.env.example` documents the available settings, but `.env` files are not loaded automatically. Debug mode is off by default, and a secret key is required outside local debug mode.
 
 ## Current project layout
 
 ```text
 config/                  Django settings and application entry points
-game/                    Game page, templates, and static styles
+contracts/slots/         Rust smart contract and tests
+game/                    Game page, styles, and wallet JavaScript
 manage.py                Django command-line entry point
 pyproject.toml           Python dependency and project configuration
 uv.lock                  Resolved dependency versions
+package.json             Browser build and JavaScript tests
 ```
 
-The Rust contract and wallet integration will be added in subsequent milestones.
+Build and check the contract with the Stellar CLI and Rust toolchain:
+
+```sh
+cargo test --workspace
+stellar contract build
+npm test
+```
 
 ## Storage and TTL design
 
@@ -80,13 +90,13 @@ TTL (time to live) determines how many ledger closings a contract storage entry 
 | Total points, spins, and winning spins per player | Persistent | Statistics should remain recoverable when a player returns. |
 | Contract configuration | Instance, if needed | Small shared configuration belongs with the contract instance. |
 
-During implementation, statistics will have their TTL extended when their remaining lifetime falls below a chosen threshold. Contract instance and executable-code lifetimes also need maintenance. Exact thresholds will be documented after checking the target network limits.
+The contract extends persistent statistics, instance, and code toward 518,400 ledgers when their remaining TTL drops below 120,960. The latest result is stored temporarily and extended toward 17,280 ledgers on a spin. Every target is capped by the network maximum; network minimum TTLs can make an entry live longer. Read-only getters do not extend TTL. These are ledger counts, not exact time promises.
 
 Expired temporary entries cannot be restored. Expired persistent entries can be archived and restored; they must not be treated as new players with zero statistics. A missing recent-result entry will not erase cumulative statistics.
 
 ## Randomness and limitations
 
-The first version will use Soroban's built-in pseudorandom generator. Its seed is derived from network information, becomes public, and can be influenced by validators. In addition, a simple single-transaction game can be vulnerable to callers selectively aborting unfavorable outcomes.
+The current contract uses Soroban's built-in pseudorandom generator. Its seed is derived from network information, becomes public, and can be influenced by validators. In addition, a simple single-transaction game can be vulnerable to callers selectively aborting unfavorable outcomes.
 
 This is a learning game with contract-enforced scoring, not a claim of gambling-grade or competition-grade fairness. A future version involving valuable rewards would need a separate randomness and settlement design.
 
@@ -94,26 +104,31 @@ Testnet uses free test XLM and is periodically reset. Contract deployments, acco
 
 ## Deployment
 
+The repository includes a [Render Blueprint](render.yaml) for a free Python web service. It serves Django through Gunicorn and static assets through WhiteNoise; no database is needed. The compiled browser bundle is committed so the Python host does not need Node.js. `.python-version` selects Python 3.13, and Render generates the Django secret key. After connecting this GitHub repository to Render, create a Blueprint from `render.yaml` and deploy its `main` branch. Render provides the public HTTPS URL and hostname automatically. [Render's Django deployment guide](https://render.com/docs/deploy-django) covers the Blueprint flow.
+
+After deployment, verify that the public page, CSS, and JavaScript load, then connect Freighter on Testnet, approve a spin, and follow **Verify this spin** to inspect its transaction. Add the public URL to the table below. If a custom domain is used, add it to `DJANGO_ALLOWED_HOSTS` and add its HTTPS origin to `DJANGO_CSRF_TRUSTED_ORIGINS` in Render. Testnet RPC and wallet requests come directly from the browser.
+
 | Item | Current status |
 | --- | --- |
 | Network | Stellar Testnet |
-| Contract address | Not deployed yet |
+| Contract address | `CCR2BKZMZ7RIEI57DFVQF4BVFUMV32UNG66BP4MTKKR5Z72ZB657RCH3` |
 | Public frontend URL | Not published yet |
-| Supported wallet | To be integrated |
+| Supported wallet | Freighter on Testnet |
 
-The actual contract address, public URL, and wallet instructions will be added as those milestones are completed.
+The [deployed contract](https://lab.stellar.org/r/testnet/contract/CCR2BKZMZ7RIEI57DFVQF4BVFUMV32UNG66BP4MTKKR5Z72ZB657RCH3) has been checked with a real Testnet spin: symbols `[0,3,3]` awarded 2 points and updated the player's statistics to one spin, one win, and two points. [Inspect that transaction](https://stellar.expert/explorer/testnet/tx/c001d14c64f082b7d4d9f671ad4040d1b087a8910b847dfdc40ff0cf3768e0cf).
 
 ## Development milestones
 
 - [x] Define the initial rules, stack, and storage design.
 - [x] Create the project README.
-- [x] Add the local Django foundation and static casino-style development page.
-- [ ] Complete the interactive casino interface.
-- [ ] Implement and test the Rust contract.
-- [ ] Test authorization, scoring, statistics, TTL renewal, and expiry behavior.
-- [ ] Connect the wallet and display confirmed contract results.
-- [ ] Deploy the contract to Testnet and publish the Django application.
-- [ ] Verify the complete player flow and finish the README.
+- [x] Add the local Django foundation and casino-style game page.
+- [x] Implement and test the Rust contract.
+- [x] Test authorization, scoring, statistics, TTL renewal, and expiry behavior.
+- [x] Integrate Freighter and display confirmed contract results in the browser code.
+- [x] Deploy and invoke the contract on Testnet.
+- [ ] Verify a real browser wallet spin.
+- [ ] Publish the Django application at a public URL.
+- [ ] Verify the public player flow and add the frontend URL here.
 
 This assignment uses a new repository. Work will be committed incrementally in meaningful steps, with at least 20 commits and all deliverable work on `main`.
 
