@@ -4,7 +4,7 @@ import {
 import {
   getAddress, getNetworkDetails, isConnected, requestAccess, signTransaction,
 } from "@stellar/varial-sdk";
-import { errorMessage, normalizeSpin, normalizeStats } from "./helpers.mjs";
+import { errorMessage, normalizeSpin, normalizeStats, transactionHashHex } from "./helpers.mjs";
 
 function walletResponse(response) {
   if (response.error) throw new Error(errorMessage(response.error));
@@ -115,8 +115,8 @@ export class GameClient {
     }));
     if (!response.signedTxXdr) throw new Error("Wallet approval did not return a signed transaction.");
     const signed = TransactionBuilder.fromXDR(response.signedTxXdr, this.config.networkPassphrase);
-    const hash = signed.hash().toString("hex");
-    if (hash !== prepared.transaction.hash().toString("hex")) {
+    const hash = transactionHashHex(signed.hash());
+    if (hash !== transactionHashHex(prepared.transaction.hash())) {
       throw new Error("The wallet returned a different transaction. Nothing was submitted.");
     }
     await this.verifyWallet(player);

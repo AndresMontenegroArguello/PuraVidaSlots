@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   formatFee, normalizeSpin, normalizeStats, parsePending,
-  pendingExpiredWithoutInclusion, pendingKey, transactionUrl,
+  pendingExpiredWithoutInclusion, pendingKey, transactionHashHex, transactionUrl,
 } from "./helpers.mjs";
 
 test("u64 statistics preserve precision and reject unsafe numbers", () => {
@@ -37,6 +37,18 @@ test("pending records are validated and scoped to network, contract and wallet",
   assert.throws(() => parsePending('{"hash":"broken"}'));
   assert.notEqual(pendingKey({ networkPassphrase: "test", contractId: "A" }, "one"), pendingKey({ networkPassphrase: "test", contractId: "A" }, "two"));
   assert.notEqual(pendingKey({ networkPassphrase: "test", contractId: "A" }, "one"), pendingKey({ networkPassphrase: "test", contractId: "B" }, "one"));
+});
+
+test("browser transaction hashes are hex and legacy pending hashes can be recovered", () => {
+  const bytes = Uint8Array.from(Array.from({ length: 32 }, (_, index) => index * 8));
+  const expected = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  assert.equal(transactionHashHex(bytes), expected);
+  assert.equal(expected.length, 64);
+  assert.deepEqual(parsePending(JSON.stringify({ hash: bytes.toString(), expiresAt: 1000, submissionLedger: 90 })), {
+    hash: expected, expiresAt: 1000, submissionLedger: 90,
+  });
+  assert.throws(() => transactionHashHex(new Uint8Array(31)));
+  assert.throws(() => parsePending(JSON.stringify({ hash: `${bytes.toString()},300`, expiresAt: 1000, submissionLedger: 90 })));
 });
 
 test("fees format exactly and explorer links cannot become executable URLs", () => {

@@ -75,15 +75,39 @@ export function pendingKey(config, wallet) {
   return `pura-vida-slots:pending:v1:${config.networkPassphrase}:${config.contractId}:${wallet}`;
 }
 
+export function transactionHashHex(bytes) {
+  if (!(bytes instanceof Uint8Array) || bytes.length !== 32) {
+    throw new Error("The wallet returned an invalid transaction hash.");
+  }
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function savedHashHex(hash) {
+  if (typeof hash !== "string") throw new Error("Invalid saved transaction hash.");
+  if (/^[a-f0-9]{64}$/i.test(hash)) return hash.toLowerCase();
+
+  // Older browser builds called Uint8Array.toString("hex"), which instead
+  // saved 32 comma-separated decimal bytes. Recover that transaction hash.
+  const bytes = hash.split(",");
+  if (bytes.length === 32 && bytes.every((part) => /^(0|[1-9][0-9]{0,2})$/.test(part) && Number(part) <= 255)) {
+    return transactionHashHex(Uint8Array.from(bytes.map(Number)));
+  }
+  throw new Error("Invalid saved transaction hash.");
+}
+
 export function parsePending(serialized) {
   if (!serialized) return null;
   const value = JSON.parse(serialized);
-  if (!/^[a-f0-9]{64}$/i.test(value.hash) ||
+  if (!value || typeof value !== "object" || Array.isArray(value) ||
       !Number.isSafeInteger(value.expiresAt) || value.expiresAt <= 0 ||
       !Number.isSafeInteger(value.submissionLedger) || value.submissionLedger <= 0) {
     throw new Error("The saved pending spin could not be read. Please inspect your recent wallet transactions before playing again.");
   }
-  return value;
+  try {
+    return { ...value, hash: savedHashHex(value.hash) };
+  } catch {
+    throw new Error("The saved pending spin could not be read. Please inspect your recent wallet transactions before playing again.");
+  }
 }
 
 // A local clock timeout alone never establishes that a transaction failed.
