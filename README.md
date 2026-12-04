@@ -2,7 +2,7 @@
 
 A small casino-inspired slot machine built with Django, JavaScript, and a Rust smart contract on Stellar Testnet.
 
-> **Status: contract deployed and Django frontend published on Stellar Testnet.** The game uses demo points only. The local Varial player flow has been tested; the public wallet flow is the final check.
+> **Status: contract deployed and Django frontend published on Stellar Testnet.** The game uses demo points only. Local and public Varial player flows have both been tested.
 
 ## The game
 
@@ -108,7 +108,7 @@ Testnet uses free test XLM and is periodically reset. Contract deployments, acco
 
 The repository includes a [Render Blueprint](render.yaml) for a free Python web service. It serves Django through Gunicorn and static assets through WhiteNoise; no database is needed. The compiled browser bundle is committed so the Python host does not need Node.js. `.python-version` selects Python 3.13, and Render generates the Django secret key. The Blueprint was created from this public GitHub repository URL on `main`, without granting Render GitHub account access. Automatic deploys are unavailable with that connection method; use Render's manual sync and deploy controls after future code changes. [Render's Django deployment guide](https://render.com/docs/deploy-django) covers the Blueprint flow.
 
-The public page, CSS, JavaScript, contract configuration, and health check loaded successfully. The remaining player check is to open the public URL in a regular browser with Varial on Testnet, approve a spin, and follow **Verify this spin** to inspect its transaction. If a custom domain is used, add it to `DJANGO_ALLOWED_HOSTS` and add its HTTPS origin to `DJANGO_CSRF_TRUSTED_ORIGINS` in Render. Testnet RPC and wallet requests come directly from the browser.
+The public page, CSS, JavaScript, contract configuration, and health check loaded successfully. A public browser playtest with Varial on Testnet loaded the player's existing contract score and confirmed a new spin. **Verify this spin** links each confirmed result to its transaction. If a custom domain is used, add it to `DJANGO_ALLOWED_HOSTS` and add its HTTPS origin to `DJANGO_CSRF_TRUSTED_ORIGINS` in Render. Testnet RPC and wallet requests come directly from the browser.
 
 | Item | Current status |
 | --- | --- |
@@ -132,7 +132,7 @@ A browser playtest with Varial on Testnet confirmed two consecutive spins, inclu
 - [x] Deploy and invoke the contract on Testnet.
 - [x] Verify a real browser wallet spin.
 - [x] Publish the Django application at a public URL and verify its page and assets.
-- [ ] Verify a Varial spin from the public URL.
+- [x] Verify a Varial spin from the public URL.
 
 This assignment uses a new repository with at least 20 meaningful commits and all deliverable work on `main`.
 
