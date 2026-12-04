@@ -5,13 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "pura-vida-slots"
 version = "0.1.0"
-description = "A Django foundation for a Stellar Testnet slot game."
+description = "A points-only Stellar Testnet slot game with Django and Soroban."
 readme = "README.md"
 requires-python = ">=3.12,<3.15"
-dependencies = ["Django>=5.2.8,<5.3"]
+dependencies = ["Django>=5.2.8,<5.3", "gunicorn>=23,<24", "whitenoise>=6.11,<7"]
 
 [tool.setuptools.packages.find]
 include = ["config*", "game*"]
 
 [tool.setuptools.package-data]
-game = ["templates/game/*.html", "static/game/*.css"]
+game = ["templates/game/*.html", "static/game/*.css", "static/game/dist/*.js"]
